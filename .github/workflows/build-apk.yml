@@ -18,6 +18,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Unzip project if Zang_Beyond_Time.zip is present
+        run: |
+          if [ -f "Zang_Beyond_Time.zip" ]; then
+            echo "Found Zang_Beyond_Time.zip — extracting project..."
+            mkdir -p /tmp/zang_src
+            unzip -qo Zang_Beyond_Time.zip -d /tmp/zang_src
+            if [ -d "/tmp/zang_src/Zang_Beyond_Time" ]; then
+              cp -rn /tmp/zang_src/Zang_Beyond_Time/* .
+            else
+              cp -rn /tmp/zang_src/* .
+            fi
+            rm -rf /tmp/zang_src
+          fi
+          ls -la
+
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
