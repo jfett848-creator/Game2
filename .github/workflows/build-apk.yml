@@ -24,13 +24,14 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK Build-Tools and Platform
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=${SDK_DIR}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_DIR}" >> "$GITHUB_ENV"
+          SDKMGR="${SDK_DIR}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "${SDKMGR}" --licenses > /dev/null || true
+          "${SDKMGR}" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Download & install Godot 4.3 editor and Android export templates
         run: |
@@ -38,12 +39,12 @@ jobs:
           mkdir -p "$HOME/.config/godot"
           mkdir -p /tmp/godot_dl
 
-          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -O /tmp/godot_dl/godot.zip
+          wget "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -O /tmp/godot_dl/godot.zip
           unzip -q /tmp/godot_dl/godot.zip -d /tmp/godot_dl
           chmod +x "/tmp/godot_dl/Godot_v${GODOT_VERSION}_linux.x86_64"
           sudo mv "/tmp/godot_dl/Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
 
-          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -O /tmp/godot_dl/templates.tpz
+          wget "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -O /tmp/godot_dl/templates.tpz
           unzip -q /tmp/godot_dl/templates.tpz -d /tmp/godot_dl/tpl
           mv /tmp/godot_dl/tpl/templates/* "$HOME/.local/share/godot/export_templates/${TEMPLATE_DIR_NAME}/"
           rm -rf /tmp/godot_dl
